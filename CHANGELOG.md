@@ -18,15 +18,16 @@ The first public release: the app on the reMarkable. Its server is the Paprika i
   with the Keep awake mod on the tablet ([rmKeepAwake](https://github.com/MaymiPR/rmKeepAwake)); a small "SCREEN ON"
   mark before the timers says so. It is a setting, on by default, and works without the server.
 - **Page bottom:** in a recipe, the pantry and the grocery lists the page turner sits low, flush with the bottom in one
-  place, with the running timers as one plain line beside it, so more fits; the hint under the steps is gone. Each
-  timer shows its recipe's name, shortened only as far as the line needs, and its step. Elsewhere the timers keep a
-  slim row of their own at the bottom, so nothing above it moves when a timer starts or ends.
+  place, with the running timers as one plain line beside it, so more fits; the hint under the steps is gone. Inside a
+  recipe its own timers show only their step and what is left; elsewhere a timer names its recipe, shortened only as far
+  as the line needs. In the recipe library, while cooking and while editing, the timers keep a slim row of their own
+  at the bottom, so nothing above it moves when a timer starts or ends.
 - **Lists on the reMarkable:** the pantry and the grocery lists by aisle, with ticking, moving between pantry and
   groceries, renaming, quantities and deleting.
 - **Adding items:** a box above the pantry and above every grocery list takes one typed item after another.
 - **Live updates:** a change made in a Paprika app shows on the reMarkable by itself.
 - **The app's version:** the settings screen names it.
-- **Sidebar entry:** on reMarkable software 3.29.1 the app can open from an entry **Paprika** in the reMarkable's
+- **Sidebar entry:** on reMarkable software 3.29.1 the app can open from an entry **rmPaprika** in the reMarkable's
   sidebar, without AppLoad (`rmpaprika-<version>-sidebar.zip`, [docs/INSTALL.md](docs/INSTALL.md)). The AppLoad
   build stays.
 - **The logo** stands left of the app's name at the top of the lists, as tall as the header.

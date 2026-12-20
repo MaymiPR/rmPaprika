@@ -1030,11 +1030,12 @@ Rectangle {
     }
 
     // the running timers in one plain line: up to three, "+2" for more, and "SCREEN ON" before them while the
-    // Keep awake mod holds the screen for them. Each shows its recipe's name, shortened only as far as the room
-    // needs, then its step and what is left. A tap opens the sheet of all timers
+    // Keep awake mod holds the screen for them. Each shows its step and what is left, after its recipe's name
+    // (shortened only as far as the room needs) unless it is the recipe on the page. A tap opens the sheet of all timers
     component TimerLine: Row {
         id: line
         property real room: 0                        // the width the line may take
+        property string here: ""                     // the recipe on the page: its timers go without its name
         readonly property int shown: Math.min(3, root.timers.length)
         readonly property real share: shown ? (room - (awake.visible ? awake.width + spacing : 0)
                                                - (more.visible ? more.width + spacing : 0)) / shown - spacing : 0
@@ -1046,19 +1047,22 @@ Rectangle {
             Row {
                 id: one
                 readonly property int cut: modelData.name.lastIndexOf(", step ")
+                readonly property bool named: !(line.here && modelData.recipe === line.here && cut > 0)
                 spacing: 18 * root.u
                 anchors.verticalCenter: parent.verticalCenter
                 Rectangle { id: bar; visible: index > 0 || root.keptAwake; width: 2 * root.u; height: 34 * root.u; color: "#909090"
                             anchors.verticalCenter: parent.verticalCenter }
-                Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 26 * root.u; color: "black"
-                       text: one.cut > 0 ? modelData.name.slice(0, one.cut) : modelData.name
-                       width: Math.max(60 * root.u, Math.min(implicitWidth, line.share - (bar.visible ? bar.width + one.spacing : 0)
-                                                                         - rest.implicitWidth))
-                       elide: Text.ElideRight; font.bold: modelData.running }
-                Text { id: rest; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 26 * root.u
-                       color: "black"; font.bold: modelData.running
-                       text: (one.cut > 0 ? modelData.name.slice(one.cut) : "") + "  "
-                             + (modelData.running ? root.coarse(root.leftOf(modelData)) : "paused") }
+                Row {                                // the name and its step close together, as one text
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text { textFormat: Text.PlainText; visible: one.named; font.pixelSize: 26 * root.u; color: "black"
+                           text: one.cut > 0 ? modelData.name.slice(0, one.cut) : modelData.name
+                           width: Math.max(60 * root.u, Math.min(implicitWidth, line.share - (bar.visible ? bar.width + one.spacing : 0)
+                                                                             - rest.implicitWidth))
+                           elide: Text.ElideRight; font.bold: modelData.running }
+                    Text { id: rest; textFormat: Text.PlainText; font.pixelSize: 26 * root.u; color: "black"; font.bold: modelData.running
+                           text: (one.cut <= 0 ? "" : one.named ? modelData.name.slice(one.cut) : "Step " + modelData.name.slice(one.cut + 7))
+                                 + "  " + (modelData.running ? root.coarse(root.leftOf(modelData)) : "paused") }
+                }
             }
         }
         Text { id: more; textFormat: Text.PlainText; visible: root.timers.length > 3; anchors.verticalCenter: parent.verticalCenter
@@ -1716,6 +1720,7 @@ Rectangle {
                     current: root.recipePage; count: recipeBody.pageCount; onTurned: (to) => root.recipePage = to }
             TimerLine { id: footerTimers; visible: root.timersInFooter && root.timers.length > 0
                         room: recipeFooter.width - (recipePager.visible ? recipePager.width + 24 * u : 0)
+                        here: root.recipe ? root.recipe.uid : ""
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter } }
             MouseArea { visible: footerTimers.visible; anchors.fill: footerTimers; anchors.margins: -12 * u
                         onClicked: root.timersOpen = true }
