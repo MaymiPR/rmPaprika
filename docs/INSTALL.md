@@ -1,4 +1,4 @@
-# Installing rMPaprika
+# Installing rmPaprika
 
 Every step to a working installation of the app on the reMarkable. Each step names where it happens and ends with a
 check. Updating and what to look at when a check fails are at the end.
@@ -10,11 +10,12 @@ check. Updating and what to look at when a check fails are at the end.
 | A reMarkable | A reMarkable in developer mode with xovi and AppLoad | [xovi extensions](https://github.com/asivery/rm-xovi-extensions), [AppLoad](https://github.com/asivery/rm-appload) |
 | A Paprika account | Paprika 4 with cloud sync switched on in its apps | [Paprika](https://www.paprikaapp.com) |
 | The server | [rmfakecloud-rs](https://github.com/MaymiPR/rmfakecloud-rs), at an address the reMarkable can reach. Its Paprika integration is the server of this app | [its README](https://github.com/MaymiPR/rmfakecloud-rs#readme) |
+| Optional: the Keep awake mod | Keeps the screen on while a timer runs; the app's setting for it is greyed without the mod | [rmKeepAwake](https://github.com/MaymiPR/rmKeepAwake) |
 | A computer | With [ssh](https://man.openbsd.org/ssh), [scp](https://man.openbsd.org/scp) and [tar](https://man.freebsd.org/cgi/man.cgi?query=bsdtar), to copy the app to the reMarkable | |
 
-The README's compatibility table lists what has run on a device.
+The README's "Tested on" note says what has run on a device.
 
-rMPaprika has been tested on the reMarkable Paper Pro Move only. On another model the steps may differ, and parts may not
+rmPaprika has been tested on the reMarkable Paper Pro Move only. On another model the steps may differ, and parts may not
 work.
 
 The places are named `[web app]` (the web app of rmfakecloud-rs, in a browser), `[computer]` (a terminal on the
@@ -31,13 +32,13 @@ on each list.
 ## Step 2 `[web app]` The app and its settings file
 
 A tablet linked to the server (**Devices**, **Link**) needs neither this step nor the next: on the Paprika page,
-open **The app on the reMarkable** and choose **Install** beside **rMPaprika app**, under **On the tablet**. The
+open **The app on the reMarkable** and choose **Install** beside **rmPaprika app**, under **On the tablet**. The
 server downloads the app from its release, checks it against its sha256, writes it and a new `config.qml` on the
 tablet, and restarts the interface. Then go on with Step 4.
 
 Without the link, on the Paprika page, in the guide **Setup** under **The app on the reMarkable**:
 
-1. **Download rMPaprika** saves `rmpaprika-<version>-remarkable.zip`, the release of the app that server is made
+1. **Download rmPaprika** saves `rmpaprika-<version>-remarkable.zip`, the release of the app that server is made
    for.
 2. **Download config.qml** saves the app's settings file: the server's address followed by `/paprika`, and a token
    made for the app. The token is shown once.
@@ -67,7 +68,7 @@ line.
 
 ## Step 4 `[reMarkable]` Open the app
 
-Open **rMPaprika** from AppLoad's list. If it was open, close it and open it again.
+Open **rmPaprika** from AppLoad's list. If it was open, close it and open it again.
 
 **Check:** the pantry and your grocery lists appear. Tick an item; a moment later it is ticked in Paprika on your
 phone. On the Paprika page, the guide is marked done.
@@ -109,8 +110,8 @@ The patch is for 3.29.1 only; after a software update, remove it until a patch f
 
 ## The settings file
 
-`/home/root/.config/rmpaprika/config.qml` holds `url`, `token` and the starting values of the two choices on the
-app's settings screen, `tickedLast` and `scrolling`; a choice made in the app wins.
+`/home/root/.config/rmpaprika/config.qml` holds `url`, `token` and the starting values of the three choices on the
+app's settings screen, `tickedLast`, `scrolling` and `awakeTimers`; a choice made in the app wins.
 [`config.example.qml`](../remarkable/rmpaprika/config.example.qml) shows it. How often Paprika is asked, and the
 Paprika login, are set on the server's Paprika page ([its guide](https://github.com/MaymiPR/rmfakecloud-rs/blob/main/docs/usage/paprika.md)).
 
