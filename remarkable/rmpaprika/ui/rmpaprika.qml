@@ -1026,32 +1026,36 @@ Rectangle {
         color: strong && !off ? "black" : "white"
         border.width: off ? 0 : 3 * root.u
         border.color: "black"
-        radius: 2 * root.u
-        Dashes { visible: button.off; anchors.fill: parent }
+        radius: 10 * root.u
+        Dashes { visible: button.off; anchors.fill: parent; corner: button.radius }
         Text { id: caption; textFormat: Text.PlainText; anchors.centerIn: parent; text: button.label
                color: button.off ? "#606060" : button.strong ? "white" : "black"
                font.pixelSize: button.size * root.u; font.bold: button.strong && !button.off }
         MouseArea { anchors.fill: parent; enabled: !button.off; onClicked: button.tapped() }
     }
 
-    // a dashed frame of plain rectangles (e-ink draws a faded button too light): dashes of 14 units, gaps of 10
+    // a dashed frame of plain rectangles (e-ink draws a faded button too light): dashes of 14 units, gaps of 10,
+    // leaving the rounded corners open so the frame keeps the button's shape
     component Dashes: Item {
         id: dashes
+        property real corner: 10 * root.u
         readonly property real dash: 14 * root.u
         readonly property real step: 24 * root.u
         readonly property real thick: 3 * root.u
-        Repeater { model: Math.max(0, Math.ceil(dashes.width / dashes.step))
-                   Rectangle { x: index * dashes.step; y: 0; color: "black"; height: dashes.thick
-                               width: Math.min(dashes.dash, dashes.width - x) } }
-        Repeater { model: Math.max(0, Math.ceil(dashes.width / dashes.step))
-                   Rectangle { x: index * dashes.step; y: dashes.height - dashes.thick; color: "black"; height: dashes.thick
-                               width: Math.min(dashes.dash, dashes.width - x) } }
-        Repeater { model: Math.max(0, Math.ceil(dashes.height / dashes.step))
-                   Rectangle { x: 0; y: index * dashes.step; color: "black"; width: dashes.thick
-                               height: Math.min(dashes.dash, dashes.height - y) } }
-        Repeater { model: Math.max(0, Math.ceil(dashes.height / dashes.step))
-                   Rectangle { x: dashes.width - dashes.thick; y: index * dashes.step; color: "black"; width: dashes.thick
-                               height: Math.min(dashes.dash, dashes.height - y) } }
+        readonly property real across: width - 2 * corner
+        readonly property real down: height - 2 * corner
+        Repeater { model: Math.max(0, Math.ceil(dashes.across / dashes.step))
+                   Rectangle { x: dashes.corner + index * dashes.step; y: 0; color: "black"; height: dashes.thick
+                               width: Math.min(dashes.dash, dashes.width - dashes.corner - x) } }
+        Repeater { model: Math.max(0, Math.ceil(dashes.across / dashes.step))
+                   Rectangle { x: dashes.corner + index * dashes.step; y: dashes.height - dashes.thick; color: "black"
+                               height: dashes.thick; width: Math.min(dashes.dash, dashes.width - dashes.corner - x) } }
+        Repeater { model: Math.max(0, Math.ceil(dashes.down / dashes.step))
+                   Rectangle { x: 0; y: dashes.corner + index * dashes.step; color: "black"; width: dashes.thick
+                               height: Math.min(dashes.dash, dashes.height - dashes.corner - y) } }
+        Repeater { model: Math.max(0, Math.ceil(dashes.down / dashes.step))
+                   Rectangle { x: dashes.width - dashes.thick; y: dashes.corner + index * dashes.step; color: "black"
+                               width: dashes.thick; height: Math.min(dashes.dash, dashes.height - dashes.corner - y) } }
     }
 
     // the running timers in one plain line: up to three, "+2" for more, and "KEEP AWAKE" before them while the
@@ -1140,7 +1144,7 @@ Rectangle {
             return v.slice(0, at) + "|" + v.slice(at);
         }
         signal tapped
-        height: (lines > 1 ? 40 + 44 * lines : 96) * root.u; radius: 2 * root.u
+        height: (lines > 1 ? 40 + 44 * lines : 96) * root.u; radius: 10 * root.u
         border.width: (active ? 5 : 2) * root.u; border.color: "black"
         Text { textFormat: Text.PlainText; anchors { fill: parent; margins: 20 * root.u }
                verticalAlignment: fieldBox.lines > 1 ? Text.AlignBottom : Text.AlignVCenter
@@ -1163,7 +1167,7 @@ Rectangle {
         signal tapped
         readonly property int at: Math.min(root.caretAt, value.length)
         height: Math.max(minHeight, Math.min(maxHeight, shownText.contentHeight + 40 * root.u))
-        radius: 2 * root.u; border.width: (active ? 5 : 2) * root.u; border.color: "black"
+        radius: 10 * root.u; border.width: (active ? 5 : 2) * root.u; border.color: "black"
         Flickable {
             id: boxFlick
             anchors { fill: parent; margins: 20 * root.u }
@@ -1278,7 +1282,7 @@ Rectangle {
         Button { visible: !!actions.action && !root.confirmRemove; size: 26
                  width: parent.width - (removeButton.visible ? removeButton.width + 14 * u : 0)
                  label: actions.action ? actions.action.text : ""; onTapped: root.move() }
-        Rectangle { visible: !actions.action && actions.ticked === 0; anchors.fill: parent; radius: 2 * u
+        Rectangle { visible: !actions.action && actions.ticked === 0; anchors.fill: parent; radius: 10 * u
                     border.width: 2 * u; border.color: "#b0b0b0"; color: "white"
                     Text { textFormat: Text.PlainText; anchors.centerIn: parent; font.pixelSize: 26 * u; color: "#606060"
                            text: root.currentKey === "pantry" ? "Tick what you ran out of" : "Tick what is in the cart" } }
@@ -1319,7 +1323,7 @@ Rectangle {
                     // an item with its tick box
                     Rectangle { id: box; visible: modelData.kind === "item"
                                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                width: 52 * root.u; height: 52 * root.u; radius: 2 * root.u
+                                width: 52 * root.u; height: 52 * root.u; radius: 6 * root.u
                                 border.width: 3 * root.u; border.color: "black"
                                 color: (modelData.checked || modelData.dim) ? "black" : "white"
                                 Text { textFormat: Text.PlainText; anchors.centerIn: parent; visible: !!(modelData.checked || modelData.dim)
@@ -1392,7 +1396,7 @@ Rectangle {
         property string uid: ""
         property string size: "s"
         readonly property string picture: root.photos[uid + "/" + size] || ""
-        color: "#e4e4e4"; radius: 2 * root.u
+        color: "#e4e4e4"; radius: 8 * root.u
         Image { anchors.fill: parent; source: photoBox.picture; visible: !!photoBox.picture; asynchronous: true
                 fillMode: Image.PreserveAspectCrop; clip: true; smooth: true }
     }
@@ -1411,7 +1415,7 @@ Rectangle {
             height: 96 * u
             Rectangle {
                 id: menuButton
-                width: 96 * u; height: 96 * u; radius: 2 * u
+                width: 96 * u; height: 96 * u; radius: 10 * u
                 border.width: 3 * u; border.color: "black"; color: root.menuOpen ? "#d0d0d0" : "white"
                 Column { anchors.centerIn: parent; spacing: 10 * root.u
                          Repeater { model: 3; Rectangle { width: 44 * root.u; height: 5 * root.u; color: "black" } } }
@@ -1858,7 +1862,7 @@ Rectangle {
                            font.letterSpacing: 2 * root.u; color: "#606060" }
                     Rectangle { id: box; visible: modelData.heading === undefined
                                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                width: 52 * root.u; height: 52 * root.u; radius: 2 * root.u
+                                width: 52 * root.u; height: 52 * root.u; radius: 6 * root.u
                                 border.width: 3 * root.u; border.color: "black"
                                 color: root.groc && root.groc.pick[modelData.i] ? "black" : "white" }
                     Text { textFormat: Text.PlainText; visible: modelData.heading === undefined
@@ -2007,7 +2011,7 @@ Rectangle {
         Rectangle {
             anchors.centerIn: parent
             width: 700 * root.u; height: offerColumn.height + 64 * root.u
-            color: "white"; border.width: 4 * root.u; border.color: "black"; radius: 2 * root.u
+            color: "white"; border.width: 4 * root.u; border.color: "black"; radius: 16 * root.u
             MouseArea { anchors.fill: parent }
             Column {
                 id: offerColumn
