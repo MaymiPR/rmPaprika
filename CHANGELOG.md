@@ -17,9 +17,10 @@ The first public release: the app on the reMarkable. Its server is the Paprika i
 - **Awake while timing:** while a timer runs, the screen stays on until a minute after the last running timer ends,
   with the Keep awake mod on the tablet ([rmKeepAwake](https://github.com/MaymiPR/rmKeepAwake)); a small "SCREEN ON"
   mark before the timers says so. It is a setting, on by default, and works without the server.
-- **Recipe page bottom:** the page turner sits flush with the bottom in one place, with the running timers as one plain
-  line beside it, so more of the steps fit; the hint under the steps is gone. Elsewhere the timers keep a slim row of
-  their own at the bottom, so nothing above it moves when a timer starts or ends.
+- **Page bottom:** in a recipe, the pantry and the grocery lists the page turner sits low, flush with the bottom in one
+  place, with the running timers as one plain line beside it, so more fits; the hint under the steps is gone. Each
+  timer shows its recipe's name, shortened only as far as the line needs, and its step. Elsewhere the timers keep a
+  slim row of their own at the bottom, so nothing above it moves when a timer starts or ends.
 - **Lists on the reMarkable:** the pantry and the grocery lists by aisle, with ticking, moving between pantry and
   groceries, renaming, quantities and deleting.
 - **Adding items:** a box above the pantry and above every grocery list takes one typed item after another.

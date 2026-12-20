@@ -138,9 +138,9 @@ Rectangle {
     // the timers strip has its own row at the bottom whenever the server keeps timers, so nothing above it moves when a
     // timer starts or ends
     readonly property real stripH: (hasTimers && !typing && !timersOpen) ? 72 * u : 0
-    // reading a recipe (not cooking), the timers sit in the bar of its page turner instead, so the bar stays flush
-    // with the bottom and in one place whether timers run or not
-    readonly property bool timersInFooter: !!recipe && !cooking && !editOpen && !scaleOpen
+    // reading a recipe (not cooking), and in the Pantry and the lists, the timers sit in the bar of the page turner
+    // instead, so the bar stays low, flush with the bottom and in one place whether timers run or not
+    readonly property bool timersInFooter: recipesMode ? (!!recipe && !cooking && !editOpen && !scaleOpen) : true
 
     readonly property var section: {
         if (recipesMode) return null;
@@ -1030,24 +1030,38 @@ Rectangle {
     }
 
     // the running timers in one plain line: up to three, "+2" for more, and "SCREEN ON" before them while the
-    // Keep awake mod holds the screen for them. A tap opens the sheet of all timers
+    // Keep awake mod holds the screen for them. Each shows its recipe's name, shortened only as far as the room
+    // needs, then its step and what is left. A tap opens the sheet of all timers
     component TimerLine: Row {
+        id: line
+        property real room: 0                        // the width the line may take
+        readonly property int shown: Math.min(3, root.timers.length)
+        readonly property real share: shown ? (room - (awake.visible ? awake.width + spacing : 0)
+                                               - (more.visible ? more.width + spacing : 0)) / shown - spacing : 0
         spacing: 18 * root.u
-        Text { textFormat: Text.PlainText; visible: root.keptAwake; anchors.verticalCenter: parent.verticalCenter
+        Text { id: awake; textFormat: Text.PlainText; visible: root.keptAwake; anchors.verticalCenter: parent.verticalCenter
                text: "SCREEN ON"; font.pixelSize: 18 * root.u; font.bold: true; font.letterSpacing: 2 * root.u; color: "#707070" }
         Repeater {
             model: root.timers.slice(0, 3)
             Row {
+                id: one
+                readonly property int cut: modelData.name.lastIndexOf(", step ")
                 spacing: 18 * root.u
                 anchors.verticalCenter: parent.verticalCenter
-                Rectangle { visible: index > 0 || root.keptAwake; width: 2 * root.u; height: 34 * root.u; color: "#909090"
+                Rectangle { id: bar; visible: index > 0 || root.keptAwake; width: 2 * root.u; height: 34 * root.u; color: "#909090"
                             anchors.verticalCenter: parent.verticalCenter }
                 Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 26 * root.u; color: "black"
-                       text: modelData.name.slice(0, 18) + "  " + (modelData.running ? root.coarse(root.leftOf(modelData)) : "paused")
-                       font.bold: modelData.running }
+                       text: one.cut > 0 ? modelData.name.slice(0, one.cut) : modelData.name
+                       width: Math.max(60 * root.u, Math.min(implicitWidth, line.share - (bar.visible ? bar.width + one.spacing : 0)
+                                                                         - rest.implicitWidth))
+                       elide: Text.ElideRight; font.bold: modelData.running }
+                Text { id: rest; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 26 * root.u
+                       color: "black"; font.bold: modelData.running
+                       text: (one.cut > 0 ? modelData.name.slice(one.cut) : "") + "  "
+                             + (modelData.running ? root.coarse(root.leftOf(modelData)) : "paused") }
             }
         }
-        Text { textFormat: Text.PlainText; visible: root.timers.length > 3; anchors.verticalCenter: parent.verticalCenter
+        Text { id: more; textFormat: Text.PlainText; visible: root.timers.length > 3; anchors.verticalCenter: parent.verticalCenter
                text: "+" + (root.timers.length - 3); font.pixelSize: 26 * root.u; color: "black" }
     }
 
@@ -1304,10 +1318,11 @@ Rectangle {
     // ---------- footer: pages ----------
     Item {
         id: footer
-        anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 28 * u; bottomMargin: 28 * u + root.stripH }
-        height: 96 * u
+        anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 28 * u; bottomMargin: 10 * u }
+        height: 88 * u
         visible: !root.typing && !root.recipesMode
         Row {
+            id: listPager
             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
             spacing: 14 * u
             visible: !root.scrolling && root.pageCount > 1
@@ -1318,6 +1333,11 @@ Rectangle {
             Button { label: ">"; size: 34; width: 100 * root.u; opacity: root.page < root.pageCount - 1 ? 1 : 0.3
                      onTapped: if (root.page < root.pageCount - 1) root.page += 1 }
         }
+        TimerLine { id: listTimers; visible: root.timers.length > 0
+                    room: footer.width - (listPager.visible ? listPager.width + 24 * u : 0)
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter } }
+        MouseArea { visible: listTimers.visible; anchors.fill: listTimers; anchors.margins: -12 * u
+                    onClicked: root.timersOpen = true }
     }
 
     // a page turner: "<", "2 / 5", ">"
@@ -1691,10 +1711,11 @@ Rectangle {
                          onTapped: root.cookMove(1) }
                 Button { label: "Stop"; size: 28; width: 150 * root.u; onTapped: root.cookStep = -1 }
             }
-            Pager { visible: !root.cooking && !root.scrolling && recipeBody.pageCount > 1
+            Pager { id: recipePager; visible: !root.cooking && !root.scrolling && recipeBody.pageCount > 1
                     anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                     current: root.recipePage; count: recipeBody.pageCount; onTurned: (to) => root.recipePage = to }
             TimerLine { id: footerTimers; visible: root.timersInFooter && root.timers.length > 0
+                        room: recipeFooter.width - (recipePager.visible ? recipePager.width + 24 * u : 0)
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter } }
             MouseArea { visible: footerTimers.visible; anchors.fill: footerTimers; anchors.margins: -12 * u
                         onClicked: root.timersOpen = true }
@@ -1903,7 +1924,7 @@ Rectangle {
         anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 28 * u; bottomMargin: 10 * u }
         height: 56 * u
         Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right } height: 2 * root.u; color: "#c0c0c0" }
-        TimerLine { anchors { right: parent.right; verticalCenter: parent.verticalCenter } }
+        TimerLine { room: strip.width; anchors { right: parent.right; verticalCenter: parent.verticalCenter } }
         MouseArea { anchors.fill: parent; onClicked: root.timersOpen = true }
     }
 
