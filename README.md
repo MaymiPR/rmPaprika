@@ -68,7 +68,7 @@ You need a reMarkable in developer mode with [xovi](https://github.com/asivery/r
    **Install** beside **rmPaprika app**. Without the link, download the app's zip and `config.qml` there and copy
    them as the page shows.
 3. On the reMarkable, open **rmPaprika** in AppLoad, or on software 3.29.1 install the sidebar entry instead and
-   open **Paprika** in the sidebar. Keep one of the two, never both.
+   open **rmPaprika** in the sidebar. Keep one of the two, never both.
 
 [docs/INSTALL.md](docs/INSTALL.md) has every step with its check, the copy commands, the sidebar entry and updating.
 Each release lists checksums in `SHA256SUMS.txt` and carries build attestations
@@ -76,7 +76,7 @@ Each release lists checksums in `SHA256SUMS.txt` and carries build attestations
 
 ## Usage
 
-- **Open** the app from AppLoad, or on software 3.29.1 from **Paprika** in the reMarkable's sidebar
+- **Open** the app from AppLoad, or on software 3.29.1 from **rmPaprika** in the reMarkable's sidebar
   ([the sidebar entry](docs/INSTALL.md#the-sidebar-entry-instead-of-appload)).
 - **Tap** an item to tick it. The row at the top of a list moves the ticked items; **Remove** beside it deletes them
   after a second tap.

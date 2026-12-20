@@ -1,4 +1,4 @@
-; rmPaprika in the reMarkable's sidebar: an entry "Paprika" under the integrations that opens the
+; rmPaprika in the reMarkable's sidebar: an entry "rmPaprika" under the integrations that opens the
 ; Paprika pantry and grocery lists over the file list, without AppLoad. Closing the app (its X)
 ; shows the file list again, where it was.
 ;
@@ -92,7 +92,7 @@ AFFECT /qml/device/view/navigator/Sidebar.qml
             ArkControls.SidebarItem {
                 id: openRmPaprika
                 objectName: "openRmPaprika"
-                text: "Paprika"
+                text: "rmPaprika"
                 // The sidebar draws only its own icons (through its image provider), so the entry starts with one of
                 // them and then gets the rmPaprika logo (docs/branding/rmpaprika-mark.svg, its viewBox cropped to the
                 // drawing with no margin, held here) put into the picture inside its icon, the way rmObsidian sets its
