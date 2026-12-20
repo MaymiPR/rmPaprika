@@ -139,7 +139,8 @@ Rectangle {
     // timer starts or ends
     readonly property real stripH: (hasTimers && !typing && !timersOpen) ? 72 * u : 0
     // reading a recipe (not cooking), and in the Pantry and the lists, the timers sit in the bar of the page turner
-    // instead, so the bar stays low, flush with the bottom and in one place whether timers run or not
+    // instead, so the bar stays low, a small gap above the bottom like the one at its sides, and in one place whether
+    // timers run or not
     readonly property bool timersInFooter: recipesMode ? (!!recipe && !cooking && !editOpen && !scaleOpen) : true
 
     readonly property var section: {
@@ -1322,7 +1323,7 @@ Rectangle {
     // ---------- footer: pages ----------
     Item {
         id: footer
-        anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 28 * u; bottomMargin: 10 * u }
+        anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 28 * u }
         height: 88 * u
         visible: !root.typing && !root.recipesMode
         Row {
@@ -1698,7 +1699,7 @@ Rectangle {
         Item {
             id: recipeFooter
             anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 28 * u
-                      bottomMargin: root.timersInFooter ? 10 * u : 28 * u + root.stripH }
+                      bottomMargin: root.timersInFooter ? 28 * u : 28 * u + root.stripH }
             height: 88 * u
             Row {                                    // cooking: big targets for the next and the previous step
                 visible: root.cooking
