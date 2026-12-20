@@ -47,7 +47,7 @@ The first public release: the app on the reMarkable. Its server is the Paprika i
 ### Improved
 
 - **Easier to read on e-ink:** no text is lighter than a dark grey, a choice that is off has a dashed frame instead
-  of fading, and corners are nearly square.
+  of fading.
 - **Deleting asks with a second button:** **Remove** turns into **Cancel** in the same place and **Delete forever**
   shows at the other end; in the keyboard, **Delete item** turns into **Keep item** and the wide button at the right
   deletes. A second tap where the first one landed no longer deletes.
