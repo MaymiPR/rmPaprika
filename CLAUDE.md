@@ -40,7 +40,7 @@ over, every push and every pull request. It never installs a tool and never down
 - The app speaks the API of docs/BUILDING.md. A change to it is made in rmfakecloud-rs first, and the app keeps
   working against the server before that change.
 - A new rule says what it does with state written before it existed.
-- Messages a user reads say "server", never the machine it runs on.
+- Messages a user reads name the server rmfakecloud-rs, never the machine it runs on.
 - The version is `appVersion` in `rmpaprika.qml`, written by `scripts/bump_version.py`, never by hand. Documents follow the style of STANDARDS.md:
   the reference voice, no logs or dated notes, no em or en dashes; every command in a document is checked against
   its program's official documentation and linked.

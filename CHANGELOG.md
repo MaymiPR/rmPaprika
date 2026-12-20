@@ -15,7 +15,7 @@ The first public release: the app on the reMarkable. Its server is the Paprika i
 ### New
 
 - **Awake while timing:** while a timer runs, the screen stays on until a minute after the last running timer ends,
-  with the Keep awake mod on the tablet ([rmKeepAwake](https://github.com/MaymiPR/rmKeepAwake)); a small "SCREEN ON"
+  with the Keep awake mod on the tablet ([rmKeepAwake](https://github.com/MaymiPR/rmKeepAwake)); a small "KEEP AWAKE"
   mark before the timers says so. It is a setting, on by default, and works without the server.
 - **Page bottom:** in a recipe, the pantry and the grocery lists the page turner sits low, a small gap above the
   bottom as at its sides, in one place, with the running timers as one plain line beside it, so more fits; the hint
@@ -46,6 +46,13 @@ The first public release: the app on the reMarkable. Its server is the Paprika i
 
 ### Improved
 
+- **Easier to read on e-ink:** no text is lighter than a dark grey, a choice that is off has a dashed frame instead
+  of fading, and corners are nearly square.
+- **Deleting asks with a second button:** **Remove** turns into **Cancel** in the same place and **Delete forever**
+  shows at the other end; in the keyboard, **Delete item** turns into **Keep item** and the wide button at the right
+  deletes. A second tap where the first one landed no longer deletes.
+- **Words:** the setting reads "Keep awake while a timer runs", the server is named rmfakecloud-rs, and the settings
+  screen says only that its choices reset when the app closes.
 - **One server:** the app's server is rmfakecloud-rs, whose Paprika page connects the Paprika account, makes the
   app's `config.qml` and offers the app. The project's own server (the image `ghcr.io/maymipr/rmpaprika`, a release
   candidate only) is retired and gets no further versions: connect Paprika in rmfakecloud-rs, put its `config.qml`

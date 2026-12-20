@@ -95,8 +95,8 @@ Each release lists checksums in `SHA256SUMS.txt` and carries build attestations
 - **Start cooking** above the directions shows one step at a time with **Previous** and **Next**; with a step
   highlighted, **Start at step N** beside it starts there and **Edit step** opens that step, and a tap on a step while
   cooking goes to it. Tap an underlined time to start a timer; timers show at the bottom, tap one to pause or remove it.
-- **The gear** opens the settings: ticked items to the bottom, scrolling instead of pages, and keeping the screen on
-  while a timer runs (with the Keep awake mod).
+- **The gear** opens the settings: ticked items to the bottom, scrolling instead of pages, and **Keep awake
+  while a timer runs** (with the Keep awake mod).
 
 ## Configuration
 

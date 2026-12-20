@@ -265,8 +265,8 @@ Rectangle {
 
     function explain(status, data) {
         if (status === 401) return "This tablet's Paprika link was refused: reinstall from the cloud's page.";
-        if (status === 0) return "Cannot reach the server. Trying again...";
-        return (data && data.error) ? data.error : "The server answered with error " + status;
+        if (status === 0) return "Cannot reach rmfakecloud-rs. Trying again...";
+        return (data && data.error) ? data.error : "rmfakecloud-rs answered with error " + status;
     }
 
     function poll() {
@@ -413,11 +413,12 @@ Rectangle {
         post("/api/toggle", { section: currentKey, uid: uid, value: !now });
     }
     function move() { post("/api/move", { from: currentKey }); }
-    function remove() {                              // two taps: the first one only asks
+    function remove() {                              // two taps on two buttons: Remove asks, Delete forever deletes
         if (!confirmRemove) { confirmRemove = true; forget.restart(); return; }
         confirmRemove = false;
         post("/api/remove", { from: currentKey });
     }
+    function keepItems() { confirmRemove = false; forget.stop(); }
     Timer { id: forget; interval: 5000; repeat: false
             onTriggered: { root.confirmRemove = false; root.confirmDelete = false; } }
     onCurrentKeyChanged: {
@@ -479,7 +480,7 @@ Rectangle {
         closeKeyboard();
         post("/api/edit", body);
     }
-    function deleteEdited() {                        // two taps, like Remove
+    function deleteEdited() {                        // two taps on two buttons, like Remove
         if (!confirmDelete) { confirmDelete = true; forget.restart(); return; }
         var body = { section: currentKey, uid: editing.uid };
         closeKeyboard();
@@ -729,7 +730,7 @@ Rectangle {
         closeKeyboard();
         recipeEdit(e.field, t, e.i, e.was);
     }
-    function removeLine() {                          // two taps, like Delete item
+    function removeLine() {                          // two taps on two buttons, like Delete item
         if (!confirmDelete) { confirmDelete = true; forget.restart(); return; }
         var e = recEdit;
         closeKeyboard();
@@ -1017,20 +1018,43 @@ Rectangle {
         id: button
         property string label: ""
         property bool strong: false
+        property bool off: false                     // greyed: a dashed frame and grey text, and it does nothing
         property real size: 30
         signal tapped
         height: 88 * root.u
         width: caption.implicitWidth + 48 * root.u
-        color: strong ? "black" : "white"
-        border.width: 3 * root.u
+        color: strong && !off ? "black" : "white"
+        border.width: off ? 0 : 3 * root.u
         border.color: "black"
-        radius: 10 * root.u
-        Text { id: caption; textFormat: Text.PlainText; anchors.centerIn: parent; text: button.label; color: button.strong ? "white" : "black"
-               font.pixelSize: button.size * root.u; font.bold: button.strong }
-        MouseArea { anchors.fill: parent; onClicked: button.tapped() }
+        radius: 2 * root.u
+        Dashes { visible: button.off; anchors.fill: parent }
+        Text { id: caption; textFormat: Text.PlainText; anchors.centerIn: parent; text: button.label
+               color: button.off ? "#606060" : button.strong ? "white" : "black"
+               font.pixelSize: button.size * root.u; font.bold: button.strong && !button.off }
+        MouseArea { anchors.fill: parent; enabled: !button.off; onClicked: button.tapped() }
     }
 
-    // the running timers in one plain line: up to three, "+2" for more, and "SCREEN ON" before them while the
+    // a dashed frame of plain rectangles (e-ink draws a faded button too light): dashes of 14 units, gaps of 10
+    component Dashes: Item {
+        id: dashes
+        readonly property real dash: 14 * root.u
+        readonly property real step: 24 * root.u
+        readonly property real thick: 3 * root.u
+        Repeater { model: Math.max(0, Math.ceil(dashes.width / dashes.step))
+                   Rectangle { x: index * dashes.step; y: 0; color: "black"; height: dashes.thick
+                               width: Math.min(dashes.dash, dashes.width - x) } }
+        Repeater { model: Math.max(0, Math.ceil(dashes.width / dashes.step))
+                   Rectangle { x: index * dashes.step; y: dashes.height - dashes.thick; color: "black"; height: dashes.thick
+                               width: Math.min(dashes.dash, dashes.width - x) } }
+        Repeater { model: Math.max(0, Math.ceil(dashes.height / dashes.step))
+                   Rectangle { x: 0; y: index * dashes.step; color: "black"; width: dashes.thick
+                               height: Math.min(dashes.dash, dashes.height - y) } }
+        Repeater { model: Math.max(0, Math.ceil(dashes.height / dashes.step))
+                   Rectangle { x: dashes.width - dashes.thick; y: index * dashes.step; color: "black"; width: dashes.thick
+                               height: Math.min(dashes.dash, dashes.height - y) } }
+    }
+
+    // the running timers in one plain line: up to three, "+2" for more, and "KEEP AWAKE" before them while the
     // Keep awake mod holds the screen for them. Each shows its step and what is left, after its recipe's name
     // (shortened only as far as the room needs) unless it is the recipe on the page. A tap opens the sheet of all timers
     component TimerLine: Row {
@@ -1042,7 +1066,7 @@ Rectangle {
                                                - (more.visible ? more.width + spacing : 0)) / shown - spacing : 0
         spacing: 18 * root.u
         Text { id: awake; textFormat: Text.PlainText; visible: root.keptAwake; anchors.verticalCenter: parent.verticalCenter
-               text: "SCREEN ON"; font.pixelSize: 18 * root.u; font.bold: true; font.letterSpacing: 2 * root.u; color: "#707070" }
+               text: "KEEP AWAKE"; font.pixelSize: 18 * root.u; font.bold: true; font.letterSpacing: 2 * root.u; color: "#606060" }
         Repeater {
             model: root.timers.slice(0, 3)
             Row {
@@ -1090,14 +1114,12 @@ Rectangle {
         width: parent ? parent.width : 0
         spacing: 16 * root.u
         Text { textFormat: Text.PlainText; text: choice.question; font.pixelSize: 30 * root.u; font.bold: true
-               color: choice.active ? "black" : "#a0a0a0" }
+               color: choice.active ? "black" : "#606060" }
         Row {
             spacing: 14 * root.u
-            enabled: choice.active
-            opacity: choice.active ? 1 : 0.35
-            Button { label: choice.first; strong: !choice.secondChosen; width: (choice.width - 14 * root.u) / 2
+            Button { label: choice.first; strong: !choice.secondChosen; off: !choice.active; width: (choice.width - 14 * root.u) / 2
                      onTapped: choice.picked(false) }
-            Button { label: choice.second; strong: choice.secondChosen; width: (choice.width - 14 * root.u) / 2
+            Button { label: choice.second; strong: choice.secondChosen; off: !choice.active; width: (choice.width - 14 * root.u) / 2
                      onTapped: choice.picked(true) }
         }
     }
@@ -1118,14 +1140,14 @@ Rectangle {
             return v.slice(0, at) + "|" + v.slice(at);
         }
         signal tapped
-        height: (lines > 1 ? 40 + 44 * lines : 96) * root.u; radius: 10 * root.u
+        height: (lines > 1 ? 40 + 44 * lines : 96) * root.u; radius: 2 * root.u
         border.width: (active ? 5 : 2) * root.u; border.color: "black"
         Text { textFormat: Text.PlainText; anchors { fill: parent; margins: 20 * root.u }
                verticalAlignment: fieldBox.lines > 1 ? Text.AlignBottom : Text.AlignVCenter
                wrapMode: fieldBox.lines > 1 ? Text.Wrap : Text.NoWrap; clip: true
                text: fieldBox.value ? fieldBox.shown : (fieldBox.active ? "|" : fieldBox.hint)
                font.pixelSize: 34 * root.u; elide: fieldBox.lines > 1 ? Text.ElideNone : Text.ElideLeft
-               color: (fieldBox.value || fieldBox.active) ? "black" : "#909090" }
+               color: (fieldBox.value || fieldBox.active) ? "black" : "#606060" }
         MouseArea { anchors.fill: parent; onClicked: fieldBox.tapped() }
     }
 
@@ -1141,7 +1163,7 @@ Rectangle {
         signal tapped
         readonly property int at: Math.min(root.caretAt, value.length)
         height: Math.max(minHeight, Math.min(maxHeight, shownText.contentHeight + 40 * root.u))
-        radius: 10 * root.u; border.width: (active ? 5 : 2) * root.u; border.color: "black"
+        radius: 2 * root.u; border.width: (active ? 5 : 2) * root.u; border.color: "black"
         Flickable {
             id: boxFlick
             anchors { fill: parent; margins: 20 * root.u }
@@ -1154,7 +1176,7 @@ Rectangle {
                 textFormat: TextEdit.PlainText; readOnly: true; activeFocusOnPress: false; selectByMouse: false
                 wrapMode: TextEdit.Wrap; font.pixelSize: 34 * root.u
                 text: box.value || (box.active ? "" : box.hint)
-                color: box.value ? "black" : "#909090"
+                color: box.value ? "black" : "#606060"
             }
             // the caret, drawn here: a read-only text shows none of its own
             Rectangle {
@@ -1246,16 +1268,19 @@ Rectangle {
                 if (root.rows[i].kind === "item" && (root.rows[i].dim || root.rows[i].checked)) n++;
             return n;
         }
+        // asking: Cancel takes Remove's place, so a second tap there deletes nothing; Delete forever is at the other end
         Button { id: removeButton; visible: actions.ticked > 0; anchors.right: parent.right; size: 26
-                 strong: root.confirmRemove
-                 label: root.confirmRemove ? "Tap again: delete " + actions.ticked : "Remove"
+                 label: root.confirmRemove ? "Cancel" : "Remove"
+                 onTapped: root.confirmRemove ? root.keepItems() : root.remove() }
+        Button { visible: root.confirmRemove && actions.ticked > 0; anchors.left: parent.left; size: 26; strong: true
+                 label: "Delete forever (" + actions.ticked + ")"
                  onTapped: root.remove() }
-        Button { visible: !!actions.action; size: 26
+        Button { visible: !!actions.action && !root.confirmRemove; size: 26
                  width: parent.width - (removeButton.visible ? removeButton.width + 14 * u : 0)
                  label: actions.action ? actions.action.text : ""; onTapped: root.move() }
-        Rectangle { visible: !actions.action && actions.ticked === 0; anchors.fill: parent; radius: 10 * u
+        Rectangle { visible: !actions.action && actions.ticked === 0; anchors.fill: parent; radius: 2 * u
                     border.width: 2 * u; border.color: "#b0b0b0"; color: "white"
-                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; font.pixelSize: 26 * u; color: "#909090"
+                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; font.pixelSize: 26 * u; color: "#606060"
                            text: root.currentKey === "pantry" ? "Tick what you ran out of" : "Tick what is in the cart" } }
     }
 
@@ -1294,7 +1319,7 @@ Rectangle {
                     // an item with its tick box
                     Rectangle { id: box; visible: modelData.kind === "item"
                                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                width: 52 * root.u; height: 52 * root.u; radius: 6 * root.u
+                                width: 52 * root.u; height: 52 * root.u; radius: 2 * root.u
                                 border.width: 3 * root.u; border.color: "black"
                                 color: (modelData.checked || modelData.dim) ? "black" : "white"
                                 Text { textFormat: Text.PlainText; anchors.centerIn: parent; visible: !!(modelData.checked || modelData.dim)
@@ -1302,7 +1327,7 @@ Rectangle {
                     Text { id: detail; textFormat: Text.PlainText; visible: modelData.kind === "item" && !!modelData.detail
                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                            width: visible ? Math.min(implicitWidth, parent.width * 0.4) : 0
-                           text: modelData.detail || ""; font.pixelSize: 26 * root.u; color: "#707070"
+                           text: modelData.detail || ""; font.pixelSize: 26 * root.u; color: "#606060"
                            elide: Text.ElideRight; horizontalAlignment: Text.AlignRight }
                     Text { id: name; textFormat: Text.PlainText; visible: modelData.kind !== "group"
                            anchors { left: parent.left; leftMargin: (modelData.kind === "item" ? 76 : 0) * root.u
@@ -1311,7 +1336,7 @@ Rectangle {
                            text: modelData.kind === "group" ? "" : modelData.text
                            font.pixelSize: 34 * root.u; elide: Text.ElideRight
                            font.strikeout: !!modelData.checked
-                           color: (modelData.dim || modelData.checked) ? "#707070" : "black" }
+                           color: (modelData.dim || modelData.checked) ? "#606060" : "black" }
                     MouseArea { anchors.fill: parent; enabled: modelData.kind === "item"
                                 onClicked: root.toggle(modelData.uid); onPressAndHold: root.openEdit(modelData) }
                 }
@@ -1331,11 +1356,11 @@ Rectangle {
             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
             spacing: 14 * u
             visible: !root.scrolling && root.pageCount > 1
-            Button { label: "<"; size: 34; width: 100 * root.u; opacity: root.page > 0 ? 1 : 0.3
+            Button { label: "<"; size: 34; width: 100 * root.u; off: !(root.page > 0)
                      onTapped: if (root.page > 0) root.page -= 1 }
             Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: (root.page + 1) + " / " + root.pageCount
                    font.pixelSize: 30 * u; color: "black" }
-            Button { label: ">"; size: 34; width: 100 * root.u; opacity: root.page < root.pageCount - 1 ? 1 : 0.3
+            Button { label: ">"; size: 34; width: 100 * root.u; off: !(root.page < root.pageCount - 1)
                      onTapped: if (root.page < root.pageCount - 1) root.page += 1 }
         }
         TimerLine { id: listTimers; visible: root.timers.length > 0
@@ -1353,11 +1378,11 @@ Rectangle {
         signal turned(int to)
         spacing: 14 * root.u
         visible: count > 1
-        Button { label: "<"; size: 34; width: 100 * root.u; opacity: pager.current > 0 ? 1 : 0.3
+        Button { label: "<"; size: 34; width: 100 * root.u; off: !(pager.current > 0)
                  onTapped: if (pager.current > 0) pager.turned(pager.current - 1) }
         Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: (pager.current + 1) + " / " + pager.count
                font.pixelSize: 30 * root.u; color: "black" }
-        Button { label: ">"; size: 34; width: 100 * root.u; opacity: pager.current < pager.count - 1 ? 1 : 0.3
+        Button { label: ">"; size: 34; width: 100 * root.u; off: !(pager.current < pager.count - 1)
                  onTapped: if (pager.current < pager.count - 1) pager.turned(pager.current + 1) }
     }
 
@@ -1367,7 +1392,7 @@ Rectangle {
         property string uid: ""
         property string size: "s"
         readonly property string picture: root.photos[uid + "/" + size] || ""
-        color: "#e4e4e4"; radius: 8 * root.u
+        color: "#e4e4e4"; radius: 2 * root.u
         Image { anchors.fill: parent; source: photoBox.picture; visible: !!photoBox.picture; asynchronous: true
                 fillMode: Image.PreserveAspectCrop; clip: true; smooth: true }
     }
@@ -1386,7 +1411,7 @@ Rectangle {
             height: 96 * u
             Rectangle {
                 id: menuButton
-                width: 96 * u; height: 96 * u; radius: 10 * u
+                width: 96 * u; height: 96 * u; radius: 2 * u
                 border.width: 3 * u; border.color: "black"; color: root.menuOpen ? "#d0d0d0" : "white"
                 Column { anchors.centerIn: parent; spacing: 10 * root.u
                          Repeater { model: 3; Rectangle { width: 44 * root.u; height: 5 * root.u; color: "black" } } }
@@ -1396,7 +1421,7 @@ Rectangle {
                    width: Math.min(implicitWidth, parent.width * 0.42); elide: Text.ElideRight
                    text: root.viewTitle; font.pixelSize: 36 * u; font.bold: true; color: "black" }
             Text { textFormat: Text.PlainText; id: viewCount; anchors { left: viewName.right; leftMargin: 12 * u; verticalCenter: parent.verticalCenter }
-                   text: root.library ? root.library.count : ""; font.pixelSize: 30 * u; color: "#707070" }
+                   text: root.library ? root.library.count : ""; font.pixelSize: 30 * u; color: "#606060" }
             Field { anchors { left: viewCount.right; leftMargin: 20 * u; right: parent.right; verticalCenter: parent.verticalCenter }
                     value: root.searching ? root.typed : root.libQuery; active: root.searching; hint: "Search"
                     onTapped: root.openSearch() }
@@ -1667,7 +1692,7 @@ Rectangle {
                         Text { textFormat: Text.PlainText; visible: modelData.kind === "step"
                                anchors { left: parent.left; leftMargin: 20 * root.u; top: body.top }
                                text: modelData.n || ""; font.pixelSize: 32 * root.u; font.bold: true
-                               color: row.grey ? "#909090" : "black" }
+                               color: row.grey ? "#606060" : "black" }
                         Text {
                             id: body
                             visible: modelData.kind !== "start" && modelData.kind !== "scalebar"
@@ -1680,7 +1705,7 @@ Rectangle {
                             font.bold: row.small
                             font.letterSpacing: (row.small ? 2 : 0) * root.u
                             font.strikeout: row.struck
-                            color: row.struck || row.grey || modelData.kind === "note" ? "#808080" : "black"
+                            color: row.struck || row.grey || modelData.kind === "note" ? "#606060" : "black"
                             linkColor: color
                             onLinkActivated: (link) => root.offerTimer(modelData.i, parseInt(link))
                         }
@@ -1705,14 +1730,14 @@ Rectangle {
                 visible: root.cooking
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                 spacing: 14 * root.u
-                Button { label: "< Previous"; size: 28; width: 230 * root.u; opacity: root.cookSteps.indexOf(root.cookStep) > 0 ? 1 : 0.3
+                Button { label: "< Previous"; size: 28; width: 230 * root.u; off: !(root.cookSteps.indexOf(root.cookStep) > 0)
                          onTapped: root.cookMove(-1) }
                 Text { textFormat: Text.PlainText; width: parent.width - 3 * 14 * root.u - 230 * root.u - 230 * root.u - 150 * root.u
                        anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignHCenter
                        text: "Step " + (root.cookSteps.indexOf(root.cookStep) + 1) + " of " + root.cookSteps.length
                        font.pixelSize: 30 * root.u; font.bold: true; color: "black" }
                 Button { label: "Next >"; size: 28; width: 230 * root.u
-                         opacity: root.cookSteps.indexOf(root.cookStep) < root.cookSteps.length - 1 ? 1 : 0.3
+                         off: !(root.cookSteps.indexOf(root.cookStep) < root.cookSteps.length - 1)
                          onTapped: root.cookMove(1) }
                 Button { label: "Stop"; size: 28; width: 150 * root.u; onTapped: root.cookStep = -1 }
             }
@@ -1833,7 +1858,7 @@ Rectangle {
                            font.letterSpacing: 2 * root.u; color: "#606060" }
                     Rectangle { id: box; visible: modelData.heading === undefined
                                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                width: 52 * root.u; height: 52 * root.u; radius: 6 * root.u
+                                width: 52 * root.u; height: 52 * root.u; radius: 2 * root.u
                                 border.width: 3 * root.u; border.color: "black"
                                 color: root.groc && root.groc.pick[modelData.i] ? "black" : "white" }
                     Text { textFormat: Text.PlainText; visible: modelData.heading === undefined
@@ -1982,7 +2007,7 @@ Rectangle {
         Rectangle {
             anchors.centerIn: parent
             width: 700 * root.u; height: offerColumn.height + 64 * root.u
-            color: "white"; border.width: 4 * root.u; border.color: "black"; radius: 16 * root.u
+            color: "white"; border.width: 4 * root.u; border.color: "black"; radius: 2 * root.u
             MouseArea { anchors.fill: parent }
             Column {
                 id: offerColumn
@@ -2045,16 +2070,16 @@ Rectangle {
             Column {
                 width: parent.width
                 spacing: 12 * u
-                Choice { question: "Keep the screen on while a timer runs"; first: "No"; second: "Yes"; active: root.awakeMod !== "no"
+                Choice { question: "Keep awake while a timer runs"; first: "No"; second: "Yes"; active: root.awakeMod !== "no"
                          secondChosen: root.awakeTimers; onPicked: (second) => root.choose("awakeTimers", second) }
                 Text { textFormat: Text.PlainText; visible: root.awakeMod === "no"; width: parent.width; wrapMode: Text.Wrap
-                       font.pixelSize: 24 * u; color: "#707070"
-                       text: "Needs Keep awake. Install it from the server's page: your tablet, Tools." }
+                       font.pixelSize: 24 * u; color: "#606060"
+                       text: "Needs Keep awake. Install it from rmfakecloud-rs: your tablet, Tools." }
             }
-            Text { textFormat: Text.PlainText; visible: !root.store; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 24 * u; color: "#707070"
-                   text: "These choices last until the app closes. To keep them, set tickedLast, scrolling and awakeTimers in config.qml." }
+            Text { textFormat: Text.PlainText; visible: !root.store; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 24 * u; color: "#606060"
+                   text: "These choices reset when the app closes." }
             Button { label: "Done"; strong: true; width: parent.width; onTapped: root.choosing = false }
-            Text { textFormat: Text.PlainText; text: "rmPaprika " + root.appVersion; font.pixelSize: 24 * u; color: "#707070" }
+            Text { textFormat: Text.PlainText; text: "rmPaprika " + root.appVersion; font.pixelSize: 24 * u; color: "#606060" }
         }
     }
 
@@ -2129,13 +2154,14 @@ Rectangle {
                 Button { label: root.editing || root.recEdit || root.scaleTyping ? "Cancel" : root.searching ? "Clear" : "Done"; size: 28
                          width: (keyboard.wide ? 220 : 300) * root.u
                          onTapped: root.searching ? root.clearSearch() : root.closeKeyboard() }
-                Button { visible: keyboard.wide; size: 28; width: 330 * root.u; strong: root.confirmDelete
-                         label: root.confirmDelete ? "Tap again to " + (root.recEdit ? "remove" : "delete") : root.recEdit ? "Remove line" : "Delete item"
-                         onTapped: root.recEdit ? root.removeLine() : root.deleteEdited() }
-                Button { size: 28; strong: !root.confirmDelete
+                // asking: the button tapped first keeps it, and the wide one at the right deletes
+                Button { visible: keyboard.wide; size: 28; width: 330 * root.u
+                         label: root.confirmDelete ? (root.recEdit ? "Keep line" : "Keep item") : root.recEdit ? "Remove line" : "Delete item"
+                         onTapped: root.confirmDelete ? (root.confirmDelete = false, forget.stop()) : root.recEdit ? root.removeLine() : root.deleteEdited() }
+                Button { size: 28; strong: true
                          width: keyboard.inner - (keyboard.wide ? 566 : 308) * root.u
-                         label: root.recEdit ? "Save to Paprika" : root.editing ? "Save" : root.scaleTyping ? "Scale by " + (root.typed || "...") : root.searching ? "Search" : "Add to " + (root.section ? root.section.title : "list")
-                         onTapped: root.recEdit ? root.saveRecEdit() : root.editing ? root.saveEdit() : root.scaleTyping ? root.applyTypedScale() : root.searching ? (root.search(), root.closeKeyboard()) : root.addTyped() }
+                         label: root.confirmDelete ? (root.recEdit ? "Remove line" : "Delete forever") : root.recEdit ? "Save to Paprika" : root.editing ? "Save" : root.scaleTyping ? "Scale by " + (root.typed || "...") : root.searching ? "Search" : "Add to " + (root.section ? root.section.title : "list")
+                         onTapped: root.confirmDelete ? (root.recEdit ? root.removeLine() : root.deleteEdited()) : root.recEdit ? root.saveRecEdit() : root.editing ? root.saveEdit() : root.scaleTyping ? root.applyTypedScale() : root.searching ? (root.search(), root.closeKeyboard()) : root.addTyped() }
             }
         }
     }
